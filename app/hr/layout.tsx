@@ -178,6 +178,11 @@ export default function HRLayout({
       icon: <FileDoneOutlined />,
       label: "Verify Attendance",
     },
+        {
+      key: "/hr/manual-allocation",
+      icon: <FileDoneOutlined />,
+      label: "Manual Allocation",
+    },
     {
       key: "/hr/earned-leaves",
       icon: <GiftOutlined />,
