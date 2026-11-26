@@ -4873,7 +4873,7 @@ export default function SalaryHikePage() {
                     type="info"
                     showIcon
                     style={{ marginTop: -12, marginBottom: 16, padding: '6px 12px' }}
-                    message={
+                    title={
                         <span>
                             Staff is currently on probation (₹{probationSalary.toLocaleString()}). Standard post-probation target: <strong>₹{normalSalary.toLocaleString()}</strong>
                         </span>
