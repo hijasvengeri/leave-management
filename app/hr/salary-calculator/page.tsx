@@ -401,6 +401,7 @@ const { data: dbEmployees, error: dbError } = await supabase
     employee_code,
     full_name,
     joining_date,
+    probation_end_date,
     role,
     normal_salary,
     probation_salary,

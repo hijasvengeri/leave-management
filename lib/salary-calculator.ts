@@ -131,6 +131,7 @@ export interface EmployeeSalaryData {
   employee_code: string;
   full_name?: string;
   joining_date?: string | null;
+  probation_end_date?: string | null;
   retention_amount?: number;
   salary_structures?: SalaryStructure[];
 }
@@ -228,34 +229,37 @@ export function calculateSalary(
     (shortageHours * hourlyRate).toFixed(2)
   );
 
-  // ==================================================
-  // 5. RETENTION ELIGIBILITY CHECK
-  // ==================================================
+ // ==================================================
+// 5. RETENTION ELIGIBILITY CHECK
+// ==================================================
 
-  const joiningDate = normalizeDate(
+const joiningDate = normalizeDate(
     emp.joining_date || ''
-  );
+);
 
-  // Payroll period must not be before joining month
-  const hasJoined =
+const probationEndDate = normalizeDate(
+    emp.probation_end_date || ''
+);
+
+// Employee must have joined
+const hasJoined =
     !!joiningDate &&
     !!target &&
     target.substring(0, 7) >= joiningDate.substring(0, 7);
 
-  // Check active salary stage
-  const isProbation = String(activeStage)
-    .trim()
-    .toLowerCase()
-    .includes('probation');
+// Retention starts from the month AFTER probation ends
+const probationCompleted =
+    !!probationEndDate &&
+    !!target &&
+    target.substring(0, 7) >
+        probationEndDate.substring(0, 7);
 
-  // Retention starts only after probation
-  // and only after the employee has joined.
-  const canApplyRetention =
+const canApplyRetention =
     hasJoined &&
-    !!activeStructure &&
-    !isProbation;
+    probationCompleted &&
+    !!activeStructure;
 
-  const retainedAmount = canApplyRetention
+const retainedAmount = canApplyRetention
     ? Number((Number(emp.retention_amount) || 0).toFixed(2))
     : 0;
 
