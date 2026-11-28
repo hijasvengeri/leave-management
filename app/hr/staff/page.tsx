@@ -1033,20 +1033,42 @@ export default function StaffManagement() {
 
     // ================= ADD STAFF =================
     const addStaff = async (values: any) => {
+        // Normalize Department (tags mode returns an array)
+        values.department = Array.isArray(values.department)
+            ? values.department[values.department.length - 1]
+            : values.department;
+
+        // Normalize Designation (tags mode returns an array)
+        values.designation = Array.isArray(values.designation)
+            ? values.designation[values.designation.length - 1]
+            : values.designation;
+
+        values.department = values.department?.trim();
+        values.designation = values.designation?.trim();
+
+        // Create department if it does not exist
         await ensureDepartmentExists(values.department);
+
         const isPermanentlyDaily = values.staff_type === "permanent_daily";
         let dailyWageUntil = null;
 
         const midMonth = isMidMonthJoining(values.joining_date);
-        const treatAsDailyWage = values.staff_type === "regular" && midMonth && values.is_daily_wage_joining_month;
+        const treatAsDailyWage =
+            values.staff_type === "regular" &&
+            midMonth &&
+            values.is_daily_wage_joining_month;
 
         if (isPermanentlyDaily) {
             dailyWageUntil = "9999-12-31";
         } else if (treatAsDailyWage) {
-            dailyWageUntil = values.joining_date.endOf("month").format("YYYY-MM-DD");
+            dailyWageUntil = values.joining_date
+                .endOf("month")
+                .format("YYYY-MM-DD");
         }
 
-        const joiningDateStr = values.joining_date ? values.joining_date.format("YYYY-MM-DD") : dayjs().format("YYYY-MM-DD");
+        const joiningDateStr = values.joining_date
+            ? values.joining_date.format("YYYY-MM-DD")
+            : dayjs().format("YYYY-MM-DD");
 
         // 1. Insert Employee and return ID
         const { data: newEmp, error } = await supabase
@@ -1054,13 +1076,15 @@ export default function StaffManagement() {
             .from("employees")
             .insert([
                 {
-                    username: values.employee_code, // Username set as employee code
+                    username: values.employee_code,
                     password_hash: values.password,
                     full_name: values.full_name,
                     employee_code: values.employee_code,
                     designation: values.designation,
                     department: values.department,
-                    joining_date: values.joining_date ? values.joining_date.format("YYYY-MM-DD") : null,
+                    joining_date: values.joining_date
+                        ? values.joining_date.format("YYYY-MM-DD")
+                        : null,
                     is_permanently_daily: isPermanentlyDaily,
                     is_daily_wage_joining_month: treatAsDailyWage,
                     daily_wage_until: dailyWageUntil,
@@ -1082,10 +1106,15 @@ export default function StaffManagement() {
         }
 
         // 2. Sync to salary_structures table if salary details exist
-        // Checks if probation_salary is present and non-null
-        const hasProbation = values.probation_salary != null && values.probation_salary !== "" && Number(values.probation_salary) > 0;
+        const hasProbation =
+            values.probation_salary != null &&
+            values.probation_salary !== "" &&
+            Number(values.probation_salary) > 0;
 
-        const baseSalary = hasProbation ? values.probation_salary : values.normal_salary;
+        const baseSalary = hasProbation
+            ? values.probation_salary
+            : values.normal_salary;
+
         const stageName = hasProbation ? "Probation" : "Regular";
 
         if (newEmp && baseSalary) {
@@ -1104,7 +1133,9 @@ export default function StaffManagement() {
 
             if (salaryError) {
                 console.error("Salary structure insertion error:", salaryError);
-                message.warning("Staff added, but failed to log salary structure record.");
+                message.warning(
+                    "Staff added, but failed to log salary structure record."
+                );
             }
         }
 
@@ -1113,7 +1144,6 @@ export default function StaffManagement() {
         form.resetFields();
         fetchStaff();
     };
-
     // ================= EDIT STAFF =================
     const openEdit = (record: any) => {
         setEditingUser(record);
@@ -1143,20 +1173,42 @@ export default function StaffManagement() {
     };
 
     const updateStaff = async (values: any) => {
+        // Normalize Department (tags mode may return an array)
+        values.department = Array.isArray(values.department)
+            ? values.department[values.department.length - 1]
+            : values.department;
+
+        // Normalize Designation (tags mode may return an array)
+        values.designation = Array.isArray(values.designation)
+            ? values.designation[values.designation.length - 1]
+            : values.designation;
+
+        values.department = values.department?.trim();
+        values.designation = values.designation?.trim();
+
+        // Create department if it doesn't already exist
         await ensureDepartmentExists(values.department);
+
         const isPermanentlyDaily = values.staff_type === "permanent_daily";
         let dailyWageUntil = null;
 
         const midMonth = isMidMonthJoining(values.joining_date);
-        const treatAsDailyWage = values.staff_type === "regular" && midMonth && values.is_daily_wage_joining_month;
+        const treatAsDailyWage =
+            values.staff_type === "regular" &&
+            midMonth &&
+            values.is_daily_wage_joining_month;
 
         if (isPermanentlyDaily) {
             dailyWageUntil = "9999-12-31";
         } else if (treatAsDailyWage) {
-            dailyWageUntil = values.joining_date.endOf("month").format("YYYY-MM-DD");
+            dailyWageUntil = values.joining_date
+                .endOf("month")
+                .format("YYYY-MM-DD");
         }
 
-        const joiningDateStr = values.joining_date ? values.joining_date.format("YYYY-MM-DD") : dayjs().format("YYYY-MM-DD");
+        const joiningDateStr = values.joining_date
+            ? values.joining_date.format("YYYY-MM-DD")
+            : dayjs().format("YYYY-MM-DD");
 
         // 1. Update Employee table
         const { error } = await supabase
@@ -1164,10 +1216,12 @@ export default function StaffManagement() {
             .from("employees")
             .update({
                 full_name: values.full_name,
-                username: editingUser.employee_code, // Keeping username synced with code
+                username: editingUser.employee_code,
                 designation: values.designation,
                 department: values.department,
-                joining_date: values.joining_date ? values.joining_date.format("YYYY-MM-DD") : null,
+                joining_date: values.joining_date
+                    ? values.joining_date.format("YYYY-MM-DD")
+                    : null,
                 is_permanently_daily: isPermanentlyDaily,
                 is_daily_wage_joining_month: treatAsDailyWage,
                 daily_wage_until: dailyWageUntil,
@@ -1179,15 +1233,21 @@ export default function StaffManagement() {
             .eq("id", editingUser.id);
 
         if (error) {
+            console.error(error);
             message.error(error.message);
             return;
         }
 
         // 2. Sync or Upsert to salary_structures table
-        // Checks if probation_salary is present, non-null, and greater than 0
-        const hasProbation = values.probation_salary != null && values.probation_salary !== "" && Number(values.probation_salary) > 0;
+        const hasProbation =
+            values.probation_salary != null &&
+            values.probation_salary !== "" &&
+            Number(values.probation_salary) > 0;
 
-        const baseSalary = hasProbation ? values.probation_salary : values.normal_salary;
+        const baseSalary = hasProbation
+            ? values.probation_salary
+            : values.normal_salary;
+
         const stageName = hasProbation ? "Probation" : "Regular";
 
         if (editingUser && baseSalary) {
